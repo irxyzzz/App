@@ -8,6 +8,7 @@ import {
     canvasFallback,
     getFileValidationErrorText,
     getImageDimensionsAfterResize,
+    isHighResolutionImage,
     splitExtensionFromFileName,
 } from '@libs/fileDownload/FileUtils';
 import CONST from '@src/CONST';
@@ -459,6 +460,29 @@ describe('FileUtils', () => {
             });
         });
         /* eslint-enable no-bitwise */
+    });
+
+    describe('isHighResolutionImage', () => {
+        it('should not treat narrow tall images as high resolution', () => {
+            expect(isHighResolutionImage({width: 864, height: 24174})).toBe(false);
+        });
+
+        it('should treat wide images as high resolution', () => {
+            expect(isHighResolutionImage({width: CONST.IMAGE_HIGH_RESOLUTION_THRESHOLD + 1, height: 900})).toBe(true);
+        });
+
+        it('should treat tall images with a large display width as high resolution', () => {
+            expect(isHighResolutionImage({width: CONST.MAX_IMAGE_DIMENSION + 1, height: CONST.IMAGE_HIGH_RESOLUTION_THRESHOLD + 1})).toBe(true);
+        });
+
+        it('should treat tall images above the safe pixel count as high resolution', () => {
+            expect(
+                isHighResolutionImage({
+                    width: 3000,
+                    height: Math.ceil(CONST.MAX_IMAGE_PIXEL_COUNT / 3000) + 1,
+                }),
+            ).toBe(true);
+        });
     });
 
     describe('getFileValidationErrorText', () => {
